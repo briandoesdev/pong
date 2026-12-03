@@ -87,6 +87,7 @@ function client_handle_game_state(_packet) {
     
     state.tick = _packet.tick;
     state.status = _packet.status;
+    state.countdown_ticks = _packet.countdown_ticks;
     
     for (var i = 0; i < array_length(state.players); i++) {
         state.players[i].y = _packet.players[i].y;

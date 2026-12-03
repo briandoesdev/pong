@@ -67,6 +67,7 @@ function decode_packet(_buffer, _size) {
             var _p2_score = buffer_read(_buffer, buffer_u8);
             
             var _winner = buffer_read(_buffer, buffer_s8);
+            var _countdown_ticks = buffer_read(_buffer, buffer_u16);
             
             return {
                 type: PacketType.GAME_STATE,
@@ -86,7 +87,8 @@ function decode_packet(_buffer, _size) {
                 },
                 p1_score: _p1_score,
                 p2_score: _p2_score,
-                winner: _winner
+                winner: _winner,
+                countdown_ticks: _countdown_ticks
             };
             
         case PacketType.DISCONNECT:

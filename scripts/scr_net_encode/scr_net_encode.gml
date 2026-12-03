@@ -34,6 +34,7 @@ function encode_game_state(_buffer, _state) {
     buffer_write(_buffer, buffer_u8, _state.players[0].score);
     buffer_write(_buffer, buffer_u8, _state.players[1].score);
     buffer_write(_buffer, buffer_s8, _state.winner);
+    buffer_write(_buffer, buffer_u16, _state.countdown_ticks);
     
     return buffer_tell(_buffer);
 }

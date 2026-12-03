@@ -84,3 +84,63 @@ draw_text(48, 12, "Status: " + connection_status);
 draw_text(48, 30, "Player ID: " + string(pid));
 draw_text(48, 48, "Server tick: " + string(last_state_tick));
 draw_text(48, 66, "Snapshot age: " + string(current_time - last_state_received) + "ms");
+
+// ------------------------------------
+// Match state overlay
+// ------------------------------------
+var _cx = GAME_WIDTH / 2;
+var _cy = GAME_HEIGHT / 2;
+
+var _seconds = ceil(state.countdown_ticks / SERVER_TICK_RATE);
+
+draw_set_halign(fa_center);
+draw_set_valign(fa_middle);
+
+if (state.status != MatchStatus.PLAYING) {
+    draw_set_colour(c_black);
+    draw_set_alpha(0.85);
+    
+    draw_rectangle(_cx -280, _cy - 110, _cx + 280, _cy + 110, false);
+    draw_set_alpha(1)
+}
+
+switch (state.status) {
+	case MatchStatus.WAITING:
+        draw_set_colour(c_white);
+        draw_text_transformed(_cx, _cy - 20, "Waiting for opponent...", 2, 2, 0);
+        draw_text(_cx, _cy + 30, "You are connected to the server");
+        
+        break;
+    
+    case MatchStatus.COUNTDOWN:
+        draw_set_colour(c_white);
+        draw_text(_cx, _cy - 65, "Get Ready!");
+        
+        draw_set_colour(c_yellow);
+        draw_text_transformed(_cx, _cy, string(_seconds), 5, 5, 0);
+        
+        break;
+    
+    case MatchStatus.PLAYING:
+        break;
+    
+    case MatchStatus.FINISHED:
+        var _won = (state.winner == pid);
+        
+        draw_set_colour(_won ? c_lime : c_red);
+        draw_text_transformed(_cx, _cy - 45, _won ? "VICTORY" : "DEFEAT", 3, 3, 0);
+        
+        draw_set_colour(c_white);
+        draw_text_transformed(_cx, _cy + 10, "Final score: " + string(state.players[0].score) + " - " + string(state.players[0].score), 1.5, 1.5, 0);
+        
+        draw_text(_cx, _cy + 65, "Next match in " + string(_seconds) + "...");
+        break;
+}
+
+// ------------------------------------
+// Restore drawing state
+// ------------------------------------
+draw_set_alpha(1);
+draw_set_colour(c_white);
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);

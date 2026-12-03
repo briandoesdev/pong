@@ -1,19 +1,119 @@
 function server_simulate_tick() {
     state.tick = (state.tick + 1) mod 4294967296;
     
-    server_simulate_paddles();
-    
     if (server_player_count() < MAX_PLAYERS) {
-        server_reset_ball();
+        if (state.status != MatchStatus.WAITING) {
+            server_reset_match();
+        }
         
         return;
     }
     
-    if (state.ball.vx == 0 && state.ball.vy == 0) {
-        server_serve_ball(1);
+    switch (state.status) {
+        case MatchStatus.WAITING:
+            server_start_match();
+            break;
+        
+        case MatchStatus.COUNTDOWN:
+            state.countdown_ticks = max(0, state.countdown_ticks -1);
+            
+            if (state.countdown_ticks == 0) {
+                state.status = MatchStatus.PLAYING;
+                server_serve_ball(state.serve_direction);
+                show_debug_message("[SERVER] Rally started");
+            }
+            
+            break;
+        
+        case MatchStatus.PLAYING:
+            server_simulate_paddles();
+            server_simulate_ball();
+            
+            break;
+        
+        case MatchStatus.FINISHED:
+            state.countdown_ticks = max(0, state.countdown_ticks - 1);
+            
+            if (state.countdown_ticks == 0) {
+                server_start_match();
+            }
+            
+            break;
+    }
+}
+
+function server_reset_match() {
+    state.status = MatchStatus.WAITING;
+    state.winner = -1;
+    
+    state.countdown_ticks = 0;
+    state.serve_direction = 1;
+    
+    for (var i = 0; i < array_length(state.players); i++) {
+        var _player = state.players[i];
+        _player.score = 0;
+        _player.y = GAME_HEIGHT / 2;
+        _player.input = PlayerDirection.IDLE;
     }
     
-    server_simulate_ball();
+    server_reset_ball();
+    server_reset_paddles();
+    
+    show_debug_message("[SERVER] Match reset - waiting for players");
+}
+
+function server_start_match() {
+    server_reset_match();
+    server_start_countdown(MATCH_COUNTDOWN_SECONDS, choose(-1, 1));
+    
+    
+    show_debug_message("[SERVER] Starting new match");
+}
+
+function server_start_countdown(_seconds, _dir) {
+    server_reset_ball();
+    server_reset_paddles();
+    
+    state.status = MatchStatus.COUNTDOWN;
+    state.countdown_ticks = _seconds * SERVER_TICK_RATE;
+    
+    state.serve_direction = _dir;
+    show_debug_message("[SERVER] Countdown started: " + string(_seconds) + " seconds | Serve direction: " + string(_dir));
+}
+
+function server_award_point(_pid) {
+    if (state.status != MatchStatus.PLAYING) {
+        return;
+    }
+    
+    if (_pid < 0 || _pid >= MAX_PLAYERS) {
+        return
+    }
+    
+    state.players[_pid].score++;
+    
+    show_debug_message("[SERVER] Player " + string(_pid) + " scored");
+    show_debug_message("[SERVER] Score: " + string(state.players[0].score) + " - " + string(state.players[1].score));
+    
+    if (state.players[_pid].score >= WIN_SCORE) {
+        server_finish_match(_pid);
+        return;
+    }
+    
+    var _dir = (_pid == 0) ? 1 : -1;
+    server_start_countdown(POINT_COUNTDOWN_SECONDS, _dir);
+}
+
+function server_finish_match(_pid) {
+    server_reset_ball();
+    server_reset_paddles();
+    
+    state.status = MatchStatus.FINISHED;
+    state.winner = _pid;
+    state.countdown_ticks = MATCH_FINISHED_SECONDS * SERVER_TICK_RATE;
+    
+    show_debug_message("[SERVER] Winner: Player " + string(_pid));
+    show_debug_message("[SERVER] Final score: " + string(state.players[0].score) + " - " + string(state.players[1].score))
 }
 
 function server_simulate_paddles() {
@@ -122,15 +222,23 @@ function server_simulate_ball() {
     if (_ball.x < -BALL_RADIUS) {
         show_debug_message("[SERVER] Ball missed by Player 0");
         
-        server_serve_ball(-1);
+        server_award_point(1);
         return;
     }
     
     if (_ball.x > GAME_WIDTH + BALL_RADIUS) {
         show_debug_message("[SERVER] Ball missed by Player 1");
         
-        server_serve_ball(1);
+        server_award_point(0);
         return;
+    }
+}
+
+function server_reset_paddles() {
+    for (var i = 0; i < array_length(state.players); i++) {
+        var _player = state.players[i];
+        _player.y = GAME_HEIGHT / 2;
+        _player.input = PlayerDirection.IDLE;
     }
 }
 

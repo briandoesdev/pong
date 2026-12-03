@@ -4,6 +4,9 @@ function game_state_create(){
         status: MatchStatus.WAITING,
         winner: -1,
         
+        countdown_ticks: 0,
+        serve_direction: 1,
+        
         players: [
             {
                 id: 0,

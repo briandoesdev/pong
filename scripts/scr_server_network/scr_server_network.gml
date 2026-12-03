@@ -106,6 +106,12 @@ function server_remove_session(_pid) {
     
     show_debug_message("[SERVER] Player " + string(_pid) + " disconnected");
     show_debug_message("[SERVER] Players: " + string(server_player_count()) + "/" + string(MAX_PLAYERS));
+    
+    if (state.status != MatchStatus.WAITING) {
+        show_debug_message("[SERVER] Match reset due to player disconnection");
+    }
+    
+    server_reset_match();
 }
 
 function server_handle_packet(_packet, _ip, _port) {

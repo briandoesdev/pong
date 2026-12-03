@@ -1,6 +1,7 @@
 draw_enable_drawevent(false);
 show_debug_message("[SERVER] Initializing...");
 
+randomise();
 state = game_state_create();
 
 sessions = [

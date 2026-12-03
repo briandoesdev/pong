@@ -1,4 +1,4 @@
-#macro PROTOCOL_VERSION 1
+#macro PROTOCOL_VERSION 2
 #macro PACKET_BUFFER_SIZE 1024
 #macro PACKET_HEADER_SIZE 2
 
@@ -14,7 +14,7 @@ enum PacketSize {
 	JOIN_REQUEST  = 2,
     JOIN_RESPONSE = 4,
     PLAYER_INPUT  = 7,
-    GAME_STATE    = 26,
+    GAME_STATE    = 28,
     DISCONNECT    = 2
 }
 
